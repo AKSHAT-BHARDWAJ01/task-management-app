@@ -616,6 +616,9 @@ button.calendar-cell:hover { background: rgb(129 140 248 / 0.16); border-color: 
 .new-task-form input { min-width: 220px; }
 .invite-banner { justify-content: space-between; }
 .invite-signin-note { color: #e2e8f0; margin: 1rem auto 0; max-width: 420px; text-align: center; }
+/* Session-expired notice: its own row above the login card, not a flex column squeezing it. */
+.auth-page:has(> .invite-signin-note[role="status"]) { align-content: center; flex-wrap: wrap; }
+.auth-page > .invite-signin-note[role="status"] { flex-basis: 100%; margin: 0 auto 1rem; max-width: none; position: relative; z-index: 1; }
 .move-label { display: grid; font-size: 0.75rem; gap: 0.25rem; }
 .title-with-tip, .card-title, .button-with-tip, .section-note, .workspace-label { align-items: center; display: inline-flex; gap: 0.45rem; }
 .card-title, .section-note { display: flex; justify-content: space-between; }
@@ -742,6 +745,9 @@ html[data-theme="light"] h2,
 html[data-theme="light"] h3,
 html[data-theme="light"] .sidebar-profile strong,
 html[data-theme="light"] .stat-card strong { color: #111827; }
+/* The login page keeps its dark glass card in every theme, so it keeps the base light-on-dark colours. */
+html[data-theme="light"] .auth-page .brand,
+html[data-theme="light"] .auth-page h1 { color: #fff; }
 html[data-theme="light"] .nav-item,
 html[data-theme="light"] .sidebar-profile,
 html[data-theme="light"] .topbar > div > p:last-child,

@@ -1,3 +1,5 @@
+import { createSessionGuard, SessionExpiredError } from "./sessionGuard";
+
 const defaultApiRoot = import.meta.env.DEV
   ? "http://localhost:8000/api"
   : "https://task-manager-api-coral-five.vercel.app/api";
@@ -39,6 +41,20 @@ export function clearAccessToken() {
   localStorage.removeItem(USER_STORAGE_KEY);
 }
 
+// User-specific data cached outside React state; cleared when the API rejects the session.
+const USER_CACHE_KEYS = ["taskflow-workspace-id"];
+
+const sessionGuard = createSessionGuard({
+  getToken: getAccessToken,
+  clearSession: () => {
+    clearAccessToken();
+    USER_CACHE_KEYS.forEach((key) => localStorage.removeItem(key));
+  },
+});
+
+/** Subscribe to "the API rejected the stored token" (fires once per rejected session). */
+export const onSessionExpired = sessionGuard.subscribe;
+
 async function fetchWithTimeout(url, options) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -64,16 +80,18 @@ async function fetchWithTimeout(url, options) {
 }
 
 async function authorizedRequest(url, options = {}) {
+  const token = getAccessToken();
   const response = await fetchWithTimeout(url, {
     headers: {
       "Content-Type": "application/json",
-      ...(getAccessToken() ? { Authorization: `Bearer ${getAccessToken()}` } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
     ...options,
   });
 
   if (!response.ok) {
+    if (sessionGuard.handleResponse(response.status, token)) throw new SessionExpiredError();
     const body = await response.json().catch(() => null);
     const detail = body?.detail;
     const message = Array.isArray(detail)
