@@ -7,7 +7,7 @@ function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export function AuthPage({ onAuthenticated, inviteMessage = "" }) {
+export function AuthPage({ onAuthenticated, inviteMessage = "", sessionNotice = "" }) {
   const sceneRef = useRef(null);
   const [mode, setMode] = useState("login");
   const [email, setEmail] = useState("");
@@ -90,6 +90,7 @@ export function AuthPage({ onAuthenticated, inviteMessage = "" }) {
 
   return (
     <main className="auth-page">
+      {sessionNotice && <p className="invite-signin-note" role="status">{sessionNotice}</p>}
       {inviteMessage && <p className="invite-signin-note">{inviteMessage}</p>}
       <div className="auth-aurora" aria-hidden="true" />
       <div className="auth-grid" aria-hidden="true" />
